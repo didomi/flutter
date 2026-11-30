@@ -4,6 +4,7 @@ import 'package:didomi_sdk/didomi_sdk.dart';
 import 'package:didomi_sdk/events/event_listener.dart';
 import 'package:didomi_sdk/events/show_widget_event.dart';
 import 'package:didomi_sdk/events/widget_custom_action_event.dart';
+import 'package:didomi_sdk/events/widget_error_event.dart';
 import 'package:didomi_sdk/events/widget_switch_layer_event.dart';
 import 'package:didomi_sdk_example/testapps/sample_for_notice_tests.dart' as app;
 import 'package:flutter/cupertino.dart';
@@ -46,6 +47,7 @@ void main() {
   ShowWidgetEvent? lastShowWidgetEvent;
   WidgetSwitchLayerEvent? lastWidgetSwitchLayerEvent;
   WidgetCustomActionEvent? lastWidgetCustomActionEvent;
+  WidgetErrorEvent? lastWidgetErrorEvent;
 
   final listener = EventListener();
   listener.onError = (String message) {
@@ -67,6 +69,9 @@ void main() {
   listener.onWidgetCustomAction = (WidgetCustomActionEvent event) {
     lastWidgetCustomActionEvent = event;
   };
+  listener.onWidgetError = (WidgetErrorEvent event) {
+    lastWidgetErrorEvent = event;
+  };
 
   DidomiSdk.addEventListener(listener);
 
@@ -78,6 +83,7 @@ void main() {
 
       assert(isError == false);
       assert(isReady == false);
+      assert(lastWidgetErrorEvent == null);
       assert(widgetWasShown == false);
       assert(widgetWasHidden == false);
       assert(lastShowWidgetEvent == null);
@@ -109,6 +115,7 @@ void main() {
       // The notice served by this config is native and holds no widget,
       // so no widget event must have been emitted.
       assert(isError == false);
+      assert(lastWidgetErrorEvent == null);
       assert(widgetWasShown == false);
       assert(widgetWasHidden == false);
       assert(lastShowWidgetEvent == null);
