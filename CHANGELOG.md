@@ -1,5 +1,8 @@
 # Release Note
 
+## 2.39.1
+- Update latest versions of native Android (2.55.1) and iOS (2.55.1) sdks.
+
 ## 2.39.0
 - Update latest versions of native Android (2.55.0) and iOS (2.55.0) sdks.
 

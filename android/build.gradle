@@ -1,7 +1,7 @@
 //noinspection GrPackage
 
 group = "io.didomi.fluttersdk"
-version = "2.39.0"
+version = "2.39.1"
 
 buildscript {
     ext.kotlin_version = "2.4.10"
