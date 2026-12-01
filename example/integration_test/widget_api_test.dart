@@ -3,6 +3,7 @@ import 'package:didomi_sdk/didomi_sdk.dart';
 import 'package:didomi_sdk/events/event_listener.dart';
 import 'package:didomi_sdk/events/show_widget_event.dart';
 import 'package:didomi_sdk/events/widget_custom_action_event.dart';
+import 'package:didomi_sdk/events/widget_error_event.dart';
 import 'package:didomi_sdk/events/widget_switch_layer_event.dart';
 import 'package:didomi_sdk_example/testapps/sample_for_widget_tests.dart' as app;
 import 'package:flutter/cupertino.dart';
@@ -32,6 +33,7 @@ void main() {
   bool widgetWasHidden = false;
   WidgetSwitchLayerEvent? lastWidgetSwitchLayerEvent;
   WidgetCustomActionEvent? lastWidgetCustomActionEvent;
+  WidgetErrorEvent? lastWidgetErrorEvent;
 
   final listener = EventListener();
   listener.onError = (String message) {
@@ -51,6 +53,9 @@ void main() {
   };
   listener.onWidgetCustomAction = (WidgetCustomActionEvent event) {
     lastWidgetCustomActionEvent = event;
+  };
+  listener.onWidgetError = (WidgetErrorEvent event) {
+    lastWidgetErrorEvent = event;
   };
 
   DidomiSdk.addEventListener(listener);
@@ -114,6 +119,7 @@ void main() {
 
       await waitFor(tester, () => lastShowWidgetEvent != null, "onShowWidget event was not received");
       expect(lastShowWidgetEvent?.widgetId, "widget_cpra");
+      expect(lastWidgetErrorEvent, isNull);
       // Displaying a widget is neither a layer switch nor a custom action
       assert(lastWidgetSwitchLayerEvent == null);
       assert(lastWidgetCustomActionEvent == null);
@@ -135,6 +141,7 @@ void main() {
       assertNativeMessage("hideWidget", okMessage);
 
       await waitFor(tester, () => widgetWasHidden, "onHideWidget event was not received");
+      expect(lastWidgetErrorEvent, isNull);
 
       await tester.tap(isWidgetVisibleBtnFinder);
       await tester.pumpAndSettle();

@@ -222,6 +222,10 @@ class DidomiEventStreamHandler : EventChannel.StreamHandler, DidomiEventListener
         )
     }
 
+    override fun widgetError(event: WidgetErrorEvent) {
+        sendEvent("onWidgetError", mapOf("widgetId" to event.widgetId, "reason" to event.reason))
+    }
+
     override fun widgetCustomAction(event: WidgetCustomActionEvent) {
         sendEvent(
             "onWidgetCustomAction",
