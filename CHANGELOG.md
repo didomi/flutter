@@ -1,8 +1,10 @@
 # Release Note
 
-## ?????
+## 2.40.0
 
 > **⚠️ Warning:** On iOS, the plugin is now only distributed with **Swift Package Manager**: CocoaPods Trunk became read-only on December 2nd 2026, so new versions of the native iOS SDK are no longer published on CocoaPods. The plugin requires Flutter **3.44.0** or higher with Swift Package Manager enabled (the default since Flutter 3.44.0). If you turned it off, turn it back on: see [Swift Package Manager for app developers](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers).
+
+- Update latest versions of native Android (2.56.0) and iOS (2.56.0) sdks.
 
 ## 2.39.1
 - Update latest versions of native Android (2.55.1) and iOS (2.55.1) sdks.
