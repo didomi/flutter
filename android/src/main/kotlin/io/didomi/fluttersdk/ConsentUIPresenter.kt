@@ -122,6 +122,8 @@ class ConsentUIPresenter {
     }
 
     /** Call a public method without parameter of `DidomiConsentWebView`. Return false if the method is not available */
+    // TODO: Once the Android SDK keeps DidomiConsentWebView (CMP-7452), reference it directly: cast the view and call
+    // cleanup() / handleBackNavigation() instead of calling them by name, and remove the fallbacks.
     private fun callConsentWebViewMethod(view: View, methodName: String): Boolean = try {
         view.javaClass.getMethod(methodName).invoke(view)
         true
