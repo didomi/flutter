@@ -50,10 +50,14 @@ class ConsentUIPresenter {
                 NSLog("Didomi Flutter - showConsentUI: no view controller available to present the consent UI")
                 return
             }
-            // UIKit rejects a presentation while the top-most controller is being presented or dismissed:
-            // present once the transition is over (e.g. the notice being closed when the preferences are opened)
+            // UIKit rejects a presentation while the top-most controller is being presented or dismissed: present once the
+            // transition is over: retry on the next main loop turn, once UIKit has updated the hierarchy
             if let coordinator = presenter.transitionCoordinator {
-                coordinator.animate(alongsideTransition: nil) { _ in self.show() }
+                coordinator.animate(alongsideTransition: nil) { _ in DispatchQueue.main.async { self.show() } }
+                return
+            }
+            if presenter.isBeingPresented || presenter.isBeingDismissed {
+                DispatchQueue.main.async { self.show() }
                 return
             }
             self.presentedControllers.append(controller)
