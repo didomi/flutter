@@ -31,6 +31,12 @@ class EventsHelper {
     didomiListener.onHidePreferences = () {
       onEvent("Preferences screen hidden");
     };
+    didomiListener.onConsentUIReady = () {
+      onEvent("Consent UI ready");
+    };
+    didomiListener.onConsentUIFinished = () {
+      onEvent("Consent UI finished");
+    };
     didomiListener.onNoticeClickAgree = () {
       onEvent("Click Agree from Notice");
     };

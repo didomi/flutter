@@ -99,6 +99,18 @@ class EventsHandler {
         }
         break;
 
+      case "onConsentUIReady":
+        for (var listener in listeners) {
+          listener.onConsentUIReady();
+        }
+        break;
+
+      case "onConsentUIFinished":
+        for (var listener in listeners) {
+          listener.onConsentUIFinished();
+        }
+        break;
+
       /// Notice events
 
       case "onNoticeClickAgree":

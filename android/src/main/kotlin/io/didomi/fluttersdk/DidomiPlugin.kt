@@ -27,7 +27,8 @@ class DidomiPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
 
     private lateinit var channel: MethodChannel
     private lateinit var eventChannel: EventChannel
-    private val eventStreamHandler = DidomiEventStreamHandler()
+    private val consentUIPresenter = ConsentUIPresenter()
+    private val eventStreamHandler = DidomiEventStreamHandler(consentUIPresenter)
 
     private val vendorStatusListeners = mutableSetOf<String>()
 
@@ -52,6 +53,7 @@ class DidomiPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
     override fun onAttachedToActivity(activityPluginBinding: ActivityPluginBinding) {
         // Update the current activity
         currentActivity = activityPluginBinding.activity
+        consentUIPresenter.setActivity(activityPluginBinding.activity)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -62,6 +64,7 @@ class DidomiPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
     override fun onDetachedFromActivity() {
         // Release the current activity
         currentActivity = null
+        consentUIPresenter.setActivity(null)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
@@ -140,6 +143,11 @@ class DidomiPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 }
 
                 "isPreferencesVisible" -> result.success(didomi.isPreferencesVisible())
+
+                "showConsentUI" -> {
+                    consentUIPresenter.show()
+                    result.success(null)
+                }
 
                 "getJavaScriptForWebView" -> getJavaScriptForWebView(result)
 
@@ -274,6 +282,7 @@ class DidomiPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 isUnderage = jsonDidomiInitializeParameters["isUnderage"] as Boolean,
                 sdkPath = jsonDidomiInitializeParameters["sdkPath"] as? String,
                 apiPath = jsonDidomiInitializeParameters["apiPath"] as? String,
+                handleConsentUIAutomatically = jsonDidomiInitializeParameters["handleConsentUIAutomatically"] as? Boolean ?: true,
             )
 
             Didomi.getInstance().initialize(it.application, didomiInitializeParameters)
