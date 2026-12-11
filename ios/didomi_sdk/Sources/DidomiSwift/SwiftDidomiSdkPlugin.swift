@@ -81,6 +81,8 @@ import Didomi
             hidePreferences(result: result)
         case "isPreferencesVisible":
             isPreferencesVisible(result: result)
+        case "showConsentUI":
+            showConsentUI(result: result)
         case "getJavaScriptForWebView":
             getJavaScriptForWebView(result: result)
         case "getQueryStringForWebView":
@@ -187,6 +189,7 @@ import Didomi
             regionCode: args["regionCode"] as? String,
             isUnderage: args["isUnderage"] as? Bool ?? false
         )
+        SwiftDidomiSdkPlugin.eventStreamHandler?.consentUIPresenter.isManualMode = false
         Didomi.shared.initialize(parameters)
         result(nil)
     }
@@ -202,20 +205,46 @@ import Didomi
             return
         }
 
-        let parameters = DidomiInitializeParameters(
-            apiKey: jsonDidomiInitializeParameters["apiKey"] as! String,
-            localConfigurationPath: jsonDidomiInitializeParameters["localConfigurationPath"] as? String,
-            remoteConfigurationURL: jsonDidomiInitializeParameters["remoteConfigurationUrl"] as? String,
-            providerID: jsonDidomiInitializeParameters["providerId"] as? String,
-            disableDidomiRemoteConfig: jsonDidomiInitializeParameters["disableDidomiRemoteConfig"] as! Bool,
-            languageCode: jsonDidomiInitializeParameters["languageCode"] as? String,
-            noticeID: jsonDidomiInitializeParameters["noticeId"] as? String,
-            countryCode: jsonDidomiInitializeParameters["countryCode"] as? String,
-            regionCode: jsonDidomiInitializeParameters["regionCode"] as? String,
-            isUnderage: jsonDidomiInitializeParameters["isUnderage"] as! Bool,
-            sdkPath: jsonDidomiInitializeParameters["sdkPath"] as? String,
-            apiPath: jsonDidomiInitializeParameters["apiPath"] as? String
-        )
+        let handleConsentUIAutomatically = jsonDidomiInitializeParameters["handleConsentUIAutomatically"] as? Bool ?? true
+        let sdkPath = jsonDidomiInitializeParameters["sdkPath"] as? String
+        let apiPath = jsonDidomiInitializeParameters["apiPath"] as? String
+
+        let parameters: DidomiInitializeParameters
+        if handleConsentUIAutomatically {
+            parameters = DidomiInitializeParameters(
+                apiKey: jsonDidomiInitializeParameters["apiKey"] as! String,
+                localConfigurationPath: jsonDidomiInitializeParameters["localConfigurationPath"] as? String,
+                remoteConfigurationURL: jsonDidomiInitializeParameters["remoteConfigurationUrl"] as? String,
+                providerID: jsonDidomiInitializeParameters["providerId"] as? String,
+                disableDidomiRemoteConfig: jsonDidomiInitializeParameters["disableDidomiRemoteConfig"] as! Bool,
+                languageCode: jsonDidomiInitializeParameters["languageCode"] as? String,
+                noticeID: jsonDidomiInitializeParameters["noticeId"] as? String,
+                countryCode: jsonDidomiInitializeParameters["countryCode"] as? String,
+                regionCode: jsonDidomiInitializeParameters["regionCode"] as? String,
+                isUnderage: jsonDidomiInitializeParameters["isUnderage"] as! Bool,
+                sdkPath: sdkPath,
+                apiPath: apiPath
+            )
+        } else {
+            // The iOS SDK can not combine the manual consent UI mode with sdkPath / apiPath
+            if sdkPath != nil || apiPath != nil {
+                NSLog("Didomi Flutter - initializeWithParameters: sdkPath and apiPath are ignored on iOS when handleConsentUIAutomatically is false")
+            }
+            parameters = DidomiInitializeParameters(
+                apiKey: jsonDidomiInitializeParameters["apiKey"] as! String,
+                localConfigurationPath: jsonDidomiInitializeParameters["localConfigurationPath"] as? String,
+                remoteConfigurationURL: jsonDidomiInitializeParameters["remoteConfigurationUrl"] as? String,
+                providerID: jsonDidomiInitializeParameters["providerId"] as? String,
+                disableDidomiRemoteConfig: jsonDidomiInitializeParameters["disableDidomiRemoteConfig"] as! Bool,
+                languageCode: jsonDidomiInitializeParameters["languageCode"] as? String,
+                noticeID: jsonDidomiInitializeParameters["noticeId"] as? String,
+                countryCode: jsonDidomiInitializeParameters["countryCode"] as? String,
+                regionCode: jsonDidomiInitializeParameters["regionCode"] as? String,
+                isUnderage: jsonDidomiInitializeParameters["isUnderage"] as! Bool,
+                handleConsentUIAutomatically: false
+            )
+        }
+        SwiftDidomiSdkPlugin.eventStreamHandler?.consentUIPresenter.isManualMode = !handleConsentUIAutomatically
         Didomi.shared.initialize(parameters)
         result(nil)
     }
@@ -391,6 +420,12 @@ import Didomi
             return
         }
         result(Didomi.shared.isPreferencesVisible())
+    }
+
+    /// Present the consent UI received with the last onConsentUIReady event (manual consent UI mode)
+    func showConsentUI(result: @escaping FlutterResult) {
+        SwiftDidomiSdkPlugin.eventStreamHandler?.consentUIPresenter.show()
+        result(nil)
     }
 
     func updateSelectedLanguage(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

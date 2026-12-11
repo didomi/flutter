@@ -5,7 +5,7 @@
 # Returns the iOS SDK current version if match pattern
 #----------------------------------------------------------
 
-version=$(cat ios/didomi_sdk.podspec | sed -n "s|.*s.dependency[ ]*'Didomi-XCFramework', '\([^']*\)'.*|\1|p")
+version=$(sed -n 's|.*didomi-ios-sdk-spm".*from: "\([^"]*\)".*|\1|p' ios/didomi_sdk/Package.swift)
 if [[ ! $version =~ ^[0-9]+.[0-9]+.[0-9]+$ ]]; then
   echo "Error while getting iOS version"
   exit 1

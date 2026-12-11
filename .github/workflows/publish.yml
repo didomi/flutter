@@ -20,14 +20,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Publish
-        # Version 1.4.1 will fail because of `Potential leak of Google OAuth Refresh Token detected.`
-        uses: sakebook/actions-flutter-pub-publisher@v1.3.1
+      # The Flutter version of the sakebook/actions-flutter-pub-publisher image is too old for the pubspec
+      # `flutter: config:` section (Swift Package Manager)
+      - uses: subosito/flutter-action@v2
         with:
-          credential: ${{ secrets.PUB_DEV_CREDENTIALS }}
-          flutter_package: true
-          skip_test: true
-          dry_run: false
+          channel: "stable"
+
+      # Where `dart pub login` stores the credentials on Linux
+      - name: Set up pub.dev credentials
+        env:
+          PUB_DEV_CREDENTIALS: ${{ secrets.PUB_DEV_CREDENTIALS }}
+        run: |
+          mkdir -p "$HOME/.config/dart"
+          printf '%s' "$PUB_DEV_CREDENTIALS" > "$HOME/.config/dart/pub-credentials.json"
+
+      - name: Publish
+        run: flutter pub publish --force
 
 # Disable notify steps: either use a dedicated webhook or look for expected parameters (message build from those params)
 #  notify:

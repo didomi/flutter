@@ -101,16 +101,10 @@ jobs:
       - name: Add Homebrew to PATH
         run: echo "/opt/homebrew/bin" >> $GITHUB_PATH
 
-      # pod update
-      - name: Run pod update
-        working-directory: ./didomi_sdk/example/ios
-        run: pod update
-
       # iOS IPA with SPM
       - name: Build iOS Sample (SPM)
         working-directory: ./didomi_sdk/example
         run: |
-          flutter config --enable-swift-package-manager
           flutter build ios --no-codesign
           cd build/ios/iphoneos
           mkdir Payload-spm
@@ -118,19 +112,6 @@ jobs:
           ln -s ../Runner.app
           cd ..
           zip -r app-spm.ipa Payload-spm
-
-      # iOS IPA with CocoaPods disabled from https://github.com/didomi/flutter/pull/160
-#      - name: Build iOS Sample (CocoaPods)
-#        working-directory: ./didomi_sdk/example
-#        run: |
-#          flutter config --no-enable-swift-package-manager
-#          flutter build ios --no-codesign
-#          cd build/ios/iphoneos
-#          mkdir Payload
-#          cd Payload
-#          ln -s ../Runner.app
-#          cd ..
-#          zip -r app.ipa Payload
 
       # Archive iOS IPA
       - name: Archive iOS artifacts
@@ -149,11 +130,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Publish
-        # Version 1.4.1 will fail because of `Potential leak of Google OAuth Refresh Token detected.`
-        uses: sakebook/actions-flutter-pub-publisher@v1.3.1
+      # The Flutter version of the sakebook/actions-flutter-pub-publisher image is too old for the pubspec
+      # `flutter: config:` section (Swift Package Manager), and a dry run needs no credentials
+      - uses: subosito/flutter-action@v2
         with:
-          credential: ${{ secrets.PUB_DEV_CREDENTIALS }}
-          flutter_package: true
-          skip_test: true
-          dry_run: true
+          channel: "stable"
+
+      - name: Publish
+        run: flutter pub publish --dry-run

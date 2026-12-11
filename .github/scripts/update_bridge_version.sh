@@ -61,9 +61,7 @@ fi
 echo "Android SDK current version is $androidVersion"
 
 # Get current ios SDK Version
-pushd ios >/dev/null
-iOSVersion=$(cat didomi_sdk.podspec | sed -n "s|.*'Didomi-XCFramework', '\([^']*\)'.*|\1|p")
-popd >/dev/null
+iOSVersion=$(bash .github/scripts/extract_ios_sdk_version.sh)
 if [[ ! $iOSVersion =~ ^[0-9]+.[0-9]+.[0-9]+$ ]]; then
   echo "Error while getting ios SDK version ($iOSVersion)"
   exit 1
@@ -76,17 +74,6 @@ sed -i~ -e "s|version: [0-9]\{1,2\}.[0-9]\{1,2\}.[0-9]\{1,2\}|version: $flutterV
 
 pushd android >/dev/null
 sed -i~ -e "s|^version = \"[0-9]\{1,2\}.[0-9]\{1,2\}.[0-9]\{1,2\}\"|version = \"$flutterVersion\"|g" build.gradle || exit 1
-popd >/dev/null
-
-pushd ios >/dev/null
-sed -i~ -e "s|s.version          = '[0-9]\{1,2\}.[0-9]\{1,2\}.[0-9]\{1,2\}'|s.version          = '$flutterVersion'|g" didomi_sdk.podspec || exit 1
-sed -i~ -e "s|:tag => '[0-9]\{1,2\}.[0-9]\{1,2\}.[0-9]\{1,2\}'|:tag => '$flutterVersion'|g" didomi_sdk.podspec || exit 1
-popd >/dev/null
-
-# Update Example
-pushd example/ios >/dev/null
-pod repo update || exit 1
-pod update || exit 1
 popd >/dev/null
 
 # Update changelog

@@ -1,12 +1,12 @@
 name: didomi_sdk
 description: The Didomi CMP Plugin allows companies to collect, store, and leverage user consent under GDPR, CCPA, and other data privacy regulations.
-version: 2.39.1
+version: 2.40.0
 repository: https://github.com/didomi/flutter
 
 environment:
   sdk: ">=2.12.0 <4.0.0"
-  # Flutter version 3.7.7 is required by the publication plugin but Android app will require 3.16.0 or higher
-  flutter: ">=3.7.7"
+  # Flutter 3.44.0 is required on iOS: the plugin is only distributed with Swift Package Manager and depends on FlutterFramework
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:

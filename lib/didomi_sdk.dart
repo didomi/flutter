@@ -170,6 +170,16 @@ class DidomiSdk {
   /// Check if preferences screen is visible
   static Future<bool> get isPreferencesVisible async => await _channel.invokeMethod('isPreferencesVisible');
 
+  /// Display the consent UI received with the last [EventListener.onConsentUIReady] event.
+  /// Only useful when the SDK is initialized with [DidomiInitializeParameters.handleConsentUIAutomatically] set to false.
+  /// * Android: the consent UI is displayed full screen on top of the current activity, and the Back button navigates inside it.
+  /// * iOS: the consent UI is presented from the top-most view controller.
+  ///
+  /// The plugin removes the UI when the SDK triggers [EventListener.onConsentUIFinished].
+  /// To close it from the app, call [hideNotice] / [hidePreferences].
+  /// Does nothing (and logs a message) if no consent UI is pending.
+  static Future<void> showConsentUI() async => await _channel.invokeMethod("showConsentUI");
+
   /// Add listener to SDK events
   static addEventListener(EventListener listener) {
     _eventsHandler.addEventListener(listener);

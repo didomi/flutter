@@ -17,6 +17,8 @@ class DidomiEventStreamHandler: NSObject, FlutterStreamHandler {
     // Index used to keep track of the Sync Ready events being registered.
     private var syncReadyEventIndex: Int = 0
     let eventListener = EventListener()
+    // Displays the consent UI in manual mode (handleConsentUIAutomatically = false)
+    let consentUIPresenter = ConsentUIPresenter()
 
     override init() {
         super.init()
@@ -42,6 +44,21 @@ class DidomiEventStreamHandler: NSObject, FlutterStreamHandler {
         eventListener.onHidePreferences = { [weak self] event in
             self?.sendEvent(eventType: "onHidePreferences")
         }
+
+        // Manual consent UI events (handleConsentUIAutomatically = false)
+        // In automatic mode, the iOS SDK also triggers onConsentUIFinished (standalone preferences closed): ignored
+        eventListener.onConsentUIReady = { [weak self] event in
+            guard let self = self, self.consentUIPresenter.isManualMode else { return }
+            self.consentUIPresenter.onConsentUIReady(event?.viewController)
+            self.sendEvent(eventType: "onConsentUIReady")
+        }
+        eventListener.onConsentUIFinished = { [weak self] event in
+            guard let self = self, self.consentUIPresenter.isManualMode else { return }
+            // Dismiss the UI presented by the plugin before notifying the app
+            self.consentUIPresenter.onConsentUIFinished(event?.viewController)
+            self.sendEvent(eventType: "onConsentUIFinished")
+        }
+
         eventListener.onNoticeClickAgree = { [weak self] event in
             self?.sendEvent(eventType: "onNoticeClickAgree")
         }

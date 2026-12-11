@@ -10,7 +10,9 @@ import io.flutter.plugin.common.EventChannel
 /**
  * Handler for SDK events
  */
-class DidomiEventStreamHandler : EventChannel.StreamHandler, DidomiEventListener {
+class DidomiEventStreamHandler(
+    private val consentUIPresenter: ConsentUIPresenter
+) : EventChannel.StreamHandler, DidomiEventListener {
 
     private var eventSink: EventChannel.EventSink? = null
 
@@ -66,6 +68,21 @@ class DidomiEventStreamHandler : EventChannel.StreamHandler, DidomiEventListener
 
     override fun hidePreferences(event: HidePreferencesEvent) {
         sendEvent("onHidePreferences")
+    }
+
+    /*
+     * Manual consent UI events (handleConsentUIAutomatically = false)
+     */
+
+    override fun consentUIReady(event: ConsentUIReadyEvent) {
+        consentUIPresenter.onConsentUIReady(event.uiEvent.view)
+        sendEvent("onConsentUIReady")
+    }
+
+    override fun consentUIFinished(event: ConsentUIFinishedEvent) {
+        // Remove the UI displayed by the plugin before notifying the app
+        consentUIPresenter.onConsentUIFinished(event.uiEvent.view)
+        sendEvent("onConsentUIFinished")
     }
 
     override fun noticeClickAgree(event: NoticeClickAgreeEvent) {

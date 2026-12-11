@@ -31,6 +31,7 @@ import 'widgets/get_required_vendor_ids.dart';
 import 'widgets/get_user_status_vendors.dart';
 import 'widgets/hide_widget.dart';
 import 'widgets/initialize.dart';
+import 'widgets/initialize_manual_consent_ui.dart';
 import 'widgets/is_ready.dart';
 import 'widgets/is_widget_visible.dart';
 import 'widgets/on_error.dart';
@@ -42,6 +43,7 @@ import 'widgets/set_user_agree_to_all.dart';
 import 'widgets/set_user_disagree_to_all.dart';
 import 'widgets/set_user_status.dart';
 import 'widgets/setup_ui.dart';
+import 'widgets/show_consent_ui.dart';
 import 'widgets/show_hide_notice.dart';
 import 'widgets/show_hide_preferences.dart';
 import 'widgets/show_widget.dart';
@@ -128,12 +130,14 @@ class _MyHomePageState extends State<MyHomePage> {
                 OnError(),
                 SetLogLevel(),
                 Initialize(),
+                InitializeManualConsentUI(),
                 SetUser(),
                 // UI related features
                 Text("UI:"),
                 SetupUI(),
                 ShowHideNotice(),
                 ShowHidePreferences(),
+                ShowConsentUI(),
                 ShowWidget(),
                 HideWidget(),
                 IsWidgetVisible(),

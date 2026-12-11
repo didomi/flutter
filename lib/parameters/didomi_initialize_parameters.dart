@@ -55,6 +55,18 @@ class DidomiInitializeParameters {
   /// Defaults to the Didomi API if not set. Must use HTTPS.
   String? apiPath;
 
+  /// If set to false, the SDK does not display the consent UI (notice and preferences) by itself (true by default).
+  /// Instead, it triggers `EventListener.onConsentUIReady` when the consent UI is ready to be displayed:
+  /// call `DidomiSdk.showConsentUI` to display it. When the user closes it, the SDK triggers
+  /// `EventListener.onConsentUIFinished` and the plugin removes the UI it displayed.
+  /// To close the consent UI from the app, call `DidomiSdk.hideNotice` / `DidomiSdk.hidePreferences`.
+  ///
+  /// * Android: manual mode requires the Web SDK UI (`notice.enableWebView` in the configuration). Otherwise the SDK
+  /// still displays its native UI automatically, the UI events are not triggered and an error is triggered at initialization.
+  /// * iOS: [sdkPath] and [apiPath] cannot be combined with manual mode: when this parameter is false, they are ignored
+  /// (a warning is logged).
+  bool handleConsentUIAutomatically = true;
+
   DidomiInitializeParameters(
       {required this.apiKey,
       this.localConfigurationPath,
@@ -69,7 +81,8 @@ class DidomiInitializeParameters {
       this.regionCode,
       this.isUnderage = false,
       this.sdkPath,
-      this.apiPath});
+      this.apiPath,
+      this.handleConsentUIAutomatically = true});
 
   Map<String, dynamic> toJson() => {
         'apiKey': apiKey,
@@ -86,5 +99,6 @@ class DidomiInitializeParameters {
         'isUnderage': isUnderage,
         'sdkPath': sdkPath,
         'apiPath': apiPath,
+        'handleConsentUIAutomatically': handleConsentUIAutomatically,
       };
 }

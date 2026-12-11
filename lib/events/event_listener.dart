@@ -34,6 +34,17 @@ class EventListener {
   /// Preferences screen was hidden
   dynamic Function() onHidePreferences = () {};
 
+  /// The consent UI is ready to be displayed: call `DidomiSdk.showConsentUI` to display it.
+  /// Only triggered when the SDK is initialized with `handleConsentUIAutomatically` set to false
+  /// (on Android, only with the Web SDK UI: `notice.enableWebView` in the configuration).
+  /// On iOS, it is triggered for each screen the SDK would present (e.g. the preferences opened from the notice):
+  /// while a consent UI displayed by the plugin is visible, the next one is displayed right away.
+  dynamic Function() onConsentUIReady = () {};
+
+  /// The consent UI was closed: the plugin has removed the UI it displayed.
+  /// Only triggered when the SDK is initialized with `handleConsentUIAutomatically` set to false.
+  dynamic Function() onConsentUIFinished = () {};
+
   /// Agree to all was clicked from the notice
   dynamic Function() onNoticeClickAgree = () {};
 
