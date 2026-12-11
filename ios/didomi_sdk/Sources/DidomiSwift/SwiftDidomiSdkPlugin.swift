@@ -189,6 +189,7 @@ import Didomi
             regionCode: args["regionCode"] as? String,
             isUnderage: args["isUnderage"] as? Bool ?? false
         )
+        SwiftDidomiSdkPlugin.eventStreamHandler?.consentUIPresenter.isManualMode = false
         Didomi.shared.initialize(parameters)
         result(nil)
     }
@@ -243,6 +244,7 @@ import Didomi
                 handleConsentUIAutomatically: false
             )
         }
+        SwiftDidomiSdkPlugin.eventStreamHandler?.consentUIPresenter.isManualMode = !handleConsentUIAutomatically
         Didomi.shared.initialize(parameters)
         result(nil)
     }
